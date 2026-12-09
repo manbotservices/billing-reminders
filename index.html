@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurring Billing Reminders — Live Demo | ManBot</title>
+<meta name="description" content="ManBot Recurring Billing Reminders nudges before every renewal, rescues failed payments, and keeps customers from lapsing by accident.">
+<style>
+
+
+  :root{--navy:#0a1f44;--navy2:#122e63;--blue:#1d4ed8;--red:#b22234;--ink:#14213d;--muted:#5b6b8c;--bg:#f4f6fb;--card:#fff;--line:#dbe3f2;--green:#128c4b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{background:var(--navy);color:#fff}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{font-weight:800;font-size:1.35rem;letter-spacing:.5px;color:#fff}
+  .brand span{color:#7db3ff}
+  .nav a{color:#dbe7ff;margin-left:20px;font-size:.95rem}
+  .hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:44px 0 40px;text-align:center}
+  .hero h1{font-size:2.2rem;margin-bottom:10px}
+  .hero p{color:#cfe0ff;max-width:680px;margin:0 auto}
+  .price-tag{display:inline-block;margin-top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:6px 16px;border-radius:999px;font-weight:700}
+  .demo{display:grid;grid-template-columns:400px 1fr;gap:28px;padding:40px 0 56px;align-items:start}
+  .phone{background:#0b0f1a;border-radius:42px;padding:14px;box-shadow:0 24px 60px rgba(10,31,68,.35);position:sticky;top:20px}
+  .screen{background:#e9edf5;border-radius:32px;overflow:hidden;min-height:580px;display:flex;flex-direction:column}
+  .notch{height:26px;background:#0b0f1a;border-radius:0 0 16px 16px;width:150px;margin:0 auto}
+  .callbar{background:#fff;padding:14px 18px;border-bottom:1px solid var(--line);text-align:center}
+  .callbar .who{font-weight:800;color:var(--navy)}
+  .callbar .num{color:var(--muted);font-size:.88rem}
+  .callbar .state{font-size:.85rem;font-weight:700;margin-top:4px;color:var(--muted)}
+  .state.live{color:var(--green)} .state.wait{color:var(--blue)}
+  .tabs{display:flex;gap:6px;padding:12px 12px 0}
+  .tab{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-weight:800;color:var(--muted);cursor:pointer;font-size:.9rem}
+  .tab.active{border-color:var(--red);color:var(--navy);background:#fdf1f3}
+  .msgs{flex:1;padding:16px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:400px}
+  .bubble{max-width:84%;padding:10px 14px;border-radius:18px;font-size:.95rem;animation:pop .25s ease;white-space:pre-wrap}
+  .bubble.biz{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+  .bubble.cust{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+  .bubble.sys{background:transparent;color:var(--muted);font-size:.8rem;text-align:center;align-self:center;max-width:100%}
+  .typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;border-bottom-left-radius:6px;padding:10px 16px;color:var(--muted);font-size:.9rem}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .replybar{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid var(--line)}
+  .replybar input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:.95rem;outline:none;min-width:0}
+  .replybar input:focus{border-color:var(--blue)}
+  .replybar button{background:var(--blue);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+  .replybar button:disabled{background:#b9c6e2;cursor:not-allowed}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px}
+  .panel h2{font-size:1.2rem;color:var(--navy);margin-bottom:6px}
+  .panel .hint{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+  .bigbtn{display:block;width:100%;background:var(--red);color:#fff;border:none;border-radius:12px;padding:16px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center}
+  .bigbtn:hover{background:#8f1b2a}
+  .bigbtn:disabled{background:#d8a7b0;cursor:not-allowed}
+  .ghostbtn{display:block;width:100%;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:12px;padding:12px;font-weight:700;cursor:pointer;margin-top:10px}
+  label{display:block;font-weight:700;color:var(--navy);font-size:.92rem;margin:14px 0 6px}
+  input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blue)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .check{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;color:var(--ink)}
+  .check input{width:18px;height:18px;flex:none}
+  .lead{border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff;animation:pop .3s ease}
+  .lead .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .lead .name{font-weight:800;color:var(--navy)}
+  .lead .when{color:var(--muted);font-size:.82rem}
+  .lead .msg{margin-top:6px}
+  .tag{background:#e3f5ea;color:var(--green);font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 0 56px}
+  .pitch .panel{margin-bottom:0;border-top:5px solid var(--navy2)}
+  .pitch .panel:nth-child(even){border-top-color:var(--red)}
+  footer{background:#071633;color:#8fa8d8;text-align:center;padding:26px 0;font-size:.9rem}
+  @media(max-width:880px){.demo{grid-template-columns:1fr}.phone{position:static;max-width:420px;margin:0 auto;width:100%}.row{grid-template-columns:1fr}}
+/* ManBot shared patriotic design system (embedded inline in each standalone page) */
+:root{
+  --navy:#0a1f44; --navy-deep:#06142e; --navy2:#122e63;
+  --red:#b22234; --red-bright:#c8102e; --white:#ffffff;
+  --ink:#14213d; --muted:#5b6b8c; --bg:#f4f6fb; --card:#ffffff; --line:#dbe3f2;
+  --gold:#f2c14e; --blue:#1d4ed8;
+}
+/* Star field over navy + flag-wave stripe under header/hero */
+header{background:linear-gradient(180deg,var(--navy-deep),var(--navy));box-shadow:0 2px 14px rgba(6,20,46,.35)}
+header{border-bottom:4px solid transparent;border-image:repeating-linear-gradient(90deg,var(--red) 0 46px,var(--white) 46px 92px,var(--navy2) 92px 138px) 4}
+.hero,.contact{
+  background:
+    radial-gradient(circle at 12% 22%,rgba(255,255,255,.95) 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 28% 68%,rgba(255,255,255,.8) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 46% 14%,rgba(255,255,255,.85) 0 1.5px,transparent 2.2px),
+    radial-gradient(circle at 63% 42%,rgba(255,255,255,.7) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 79% 18%,rgba(255,255,255,.95) 0 1.7px,transparent 2.5px),
+    radial-gradient(circle at 91% 58%,rgba(255,255,255,.8) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 8% 84%,rgba(255,255,255,.65) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 70% 86%,rgba(255,255,255,.75) 0 1.4px,transparent 2.1px),
+    linear-gradient(160deg,var(--navy-deep) 0%,var(--navy) 48%,var(--navy2) 78%,#7a1626 130%);
+}
+.hero{border-bottom:6px solid var(--red)}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid var(--white);box-shadow:0 0 0 2px var(--red)}
+.btn,.bigbtn{background:linear-gradient(180deg,var(--red-bright),var(--red))}
+.btn:hover,.bigbtn:hover{filter:brightness(1.12)}
+h2{letter-spacing:.01em}
+.svc,.step,.pcard,.panel,.faq details,.prices{box-shadow:0 6px 20px rgba(10,31,68,.07)}
+.svc{border-top:4px solid var(--navy2)} .svc:nth-child(even){border-top-color:var(--red)}
+.step .n{background:var(--red)}
+.pcard.hot{border-color:var(--red)}
+footer{background:var(--navy-deep);border-top:4px solid var(--red)}
+.trustbar{background:linear-gradient(180deg,#0d2652,#081a3d);border-top:3px solid var(--gold,#f2c14e);padding:20px 16px;text-align:center}
+.trustbar .tb-title{color:#f2c14e;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-bottom:10px}
+.trustbar ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center}
+.trustbar li{color:#fff;font-weight:700;font-size:1rem}
+.trustbar li::before{content:"★ ";color:#c8102e}
+.trustbar p{color:#b9c9ec;font-size:.9rem;margin:10px auto 0;max-width:640px}
+.hero-avatar{border:3px solid rgba(255,255,255,.85);outline:3px solid var(--red);outline-offset:4px}
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+.demo-card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--red);border-radius:16px;padding:26px;box-shadow:0 6px 20px rgba(10,31,68,.07)}
+.demo-card h3{color:var(--navy);margin-bottom:8px}
+.demo-card p{color:var(--muted);margin-bottom:18px}
+.demo-card .btn{margin-right:0}
+@media(max-width:820px){.brand img{width:36px;height:36px}.nav{flex-wrap:wrap;gap:8px}}
+
+
+  .tag.blue{background:#e2eaff;color:var(--blue)}
+  .tag.amber{background:#fdf0d5;color:#9a6a00}
+  .daybadge{display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:.78rem;padding:3px 12px;border-radius:999px;letter-spacing:.06em}
+
+  .tag.blue{background:#e2eaff;color:var(--blue)}
+  .tag.amber{background:#fdf0d5;color:#9a6a00}
+  .tag.red{background:#fbe3e7;color:var(--red)}
+  .tag.grey{background:#e8edf6;color:var(--muted)}
+  .leadrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fbfdff}
+  .leadrow .who{font-weight:800;color:var(--navy)}
+  .leadrow .what{color:var(--muted);font-size:.88rem}
+  .counters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .counter{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:#fbfdff}
+  .counter .n{font-size:1.7rem;font-weight:800;color:var(--navy)}
+  .counter .l{color:var(--muted);font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+  .tag.gold{background:#fdf0d5;color:#9a6a00}
+  .ratingstrip{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px;background:linear-gradient(135deg,#fffaf0,#fbfdff)}
+  .ratingstrip .big{font-size:2.2rem;font-weight:800;color:var(--navy);line-height:1}
+  .ratingstrip .stars{color:#f0a500;font-size:1.35rem;letter-spacing:2px;line-height:1.2}
+  .ratingstrip .sub2{color:var(--muted);font-size:.88rem;font-weight:600}
+
+
+  .jobrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .jobrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .jobrow .who{font-weight:800;color:var(--navy)}
+  .jobrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .progress{height:10px;background:#e8edf6;border-radius:999px;overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy2),var(--red));border-radius:999px;transition:width .7s ease}
+  .report{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fffdf5;animation:pop .3s ease}
+  .report .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .report .name{font-weight:800;color:var(--navy)}
+  .report ul{margin:8px 0 0 18px;color:var(--ink);font-size:.92rem}
+  .report li{margin:3px 0}
+
+  .postrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .postrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .postrow .who{font-weight:800;color:var(--navy)}
+  .postrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .postrow .text{margin-top:8px}
+  .postrow .engage{margin-top:8px;font-weight:700;color:var(--navy);font-size:.92rem}
+  .plat{font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap}
+  .plat.fb{background:#e2eaff;color:#1d4ed8}.plat.ig{background:#fbe3f1;color:#b02a7a}.plat.google{background:#e3f5ea;color:#128c4b}
+  .tag.green{background:#e3f5ea;color:var(--green)}
+
+  .crewrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .crewrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .crewrow .who{font-weight:800;color:var(--navy)}
+  .crewrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .crewinputs{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;align-items:end;margin-top:6px}
+  .crewinputs label{margin:8px 0 0}
+  .crewinputs input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:.95rem;font-family:inherit;outline:none;margin-top:5px}
+  .crewinputs input:focus{border-color:var(--blue)}
+  .crewinputs .preview{font-weight:800;color:var(--navy);padding-bottom:10px}
+  @media(max-width:560px){.crewinputs{grid-template-columns:1fr 1fr}.crewinputs .preview{grid-column:1/-1}}
+  .emailprev{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;margin-top:16px}
+  .emailprev .ehead{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:14px 16px}
+  .emailprev .efrom{color:#cfe0ff;font-size:.85rem}
+  .emailprev .esubj{font-weight:800;font-size:1.05rem}
+  .emailprev .ebody{padding:16px}
+  .emailprev h4{color:var(--navy);margin:16px 0 4px}
+  .emailprev h4:first-child{margin-top:0}
+  .emailprev .efoot{border-top:1px solid var(--line);padding:12px 16px;color:var(--muted);font-size:.82rem;text-align:center}
+  .sectgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+  @media(max-width:560px){.sectgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://manbotservices.com"><img src="manbot-avatar.webp" alt="ManBot avatar">Man<span>Bot</span></a>
+    <nav><a href="https://manbotservices.com#pricing">Pricing</a><a href="https://manbotservices.com#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <img class="hero-avatar" src="manbot-avatar.webp" alt="ManBot avatar" style="width:130px;height:150px;object-fit:cover;object-position:50% 5%;border-radius:16px;margin-bottom:14px">
+    <h1>Recurring Billing Reminders</h1>
+    <p>Memberships, service plans, monthly billing — ManBot nudges before every renewal, rescues failed payments, and keeps customers from lapsing by accident.</p>
+    <span class="price-tag">$19/mo · BOGO mix-and-match · in All Access $149/mo</span>
+  </div>
+</div>
+
+<div class="wrap demo">
+  <div>
+    <div class="phone">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="callbar">
+          <div class="who" id="bizDisplay">Sunset Auto Repair</div>
+          <div class="num">Billing feed · reminders, renewals &amp; rescues</div>
+          <div class="state" id="state">Billing week is queued — hit “Run billing week”</div>
+        </div>
+        <div class="msgs" id="msgs">
+          <div class="bubble sys">Six customers on recurring plans, renewals coming up. Run the billing week and watch ManBot remind, renew, and rescue a failed card before anyone lapses.</div>
+        </div>
+        <div class="replybar">
+          <input id="replyInput" type="text" placeholder="Reply as a customer…">
+          <button id="replyBtn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>Try it</h2>
+      <p class="hint">ManBot sends a friendly heads-up before every renewal, confirms when it goes through, and if a card fails, it kindly gets it fixed — so steady monthly revenue stays steady.</p>
+      <p class="hint" id="rosterLine" style="font-weight:800;color:var(--navy)"></p>
+      <button class="bigbtn" id="sendBtn">🔁 Run billing week</button>
+      <button class="ghostbtn" id="saveBtn">💾 Save billing roster</button>
+      <button class="ghostbtn" id="resetBtn">Reset demo</button>
+      <p class="hint">Your roster is yours — save it as a file for your records any time. Opens in Excel or Sheets.</p>
+      <p class="hint" id="status" style="margin:14px 0 0" role="status">Ready.</p>
+      <div class="counters">
+        <div class="counter"><div class="n" id="cReminders">0</div><div class="l">Reminders sent</div></div>
+        <div class="counter"><div class="n" id="cSaved">0</div><div class="l">Renewals saved</div></div>
+        <div class="counter"><div class="n" id="cRevenue">$0</div><div class="l">Revenue protected</div></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Pick a customer below and type “I need to cancel” in the phone — ManBot makes a save offer before you lose them.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Your billing roster</h2>
+      <p class="hint">Everyone on a recurring plan, in renewal-date order — who’s due, for how much, and where each one stands:</p>
+      <div id="rosterList"></div>
+      <label for="replyAs">Reply as</label>
+      <select id="replyAs"></select>
+    </div>
+
+    <div class="panel">
+      <h2>Settings the business sets once</h2>
+      <p class="hint">Your words, your timing. Try it with your own business name.</p>
+      <div class="row">
+        <div>
+          <label for="bizName">Business name</label>
+          <input type="text" id="bizName" value="Sunset Auto Repair">
+        </div>
+        <div>
+          <label for="timing">Reminder goes out</label>
+          <select id="timing">
+            <option value="7">7 days before renewal</option>
+            <option value="3" selected>3 days before renewal</option>
+            <option value="1">1 day before renewal</option>
+          </select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="rescue" checked> Rescue failed payments — kindly ask for a new card before they lapse</label>
+      <p class="hint" style="margin-top:8px">Turn rescue off and run the week again — watch a good customer lapse over an expired card, and the revenue go with them.</p>
+      <label for="tpl-remind">🔔 Renewal heads-up <span style="color:var(--muted);font-weight:600">({business}, {name}, {plan}, {amount}, {date} fill in automatically)</span></label>
+      <textarea id="tpl-remind" rows="2">Hi {name}, friendly heads-up from {business}: your {plan} renews {date} at {amount}/mo. Nothing you need to do — just keeping you posted. Questions, reply here!</textarea>
+      <label for="tpl-rescue">🛟 Failed-card rescue</label>
+      <textarea id="tpl-rescue" rows="2">Hi {name}, it’s {business} — your {plan} renewal of {amount} didn’t go through, looks like the card on file expired. No worries at all: reply here or tap the secure link we sent to update your card, and we’ll keep your plan rolling.</textarea>
+      <label for="tpl-save">🤝 Save offer (thinking of cancelling)</label>
+      <textarea id="tpl-save" rows="2">We’d hate to lose you, {name}. How about this: stay on the {plan} and your next month at {business} is on us — a thank-you for being a loyal customer. Reply YES and we’ll set it up.</textarea>
+      <p class="hint" style="margin-top:14px">Runs locally on your device — no AI hype. You approve every word it sends.</p>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <h2>Want your recurring revenue to stay recurring?</h2>
+      <p class="hint">$19/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $149/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
+      <a class="bigbtn" href="mailto:aaron@manbotservices.com?subject=Billing%20Reminders%20for%20my%20business">Get Billing Reminders</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap pitch">
+  <div class="panel"><h2>🔔 No surprise charges, no surprises</h2><p class="hint">A friendly heads-up before every renewal means fewer disputes, fewer chargebacks, and customers who feel looked after.</p></div>
+  <div class="panel"><h2>🛟 Failed cards rescued kindly</h2><p class="hint">Expired cards are the #1 silent killer of recurring revenue. ManBot asks nicely, they update, the plan rolls on.</p></div>
+  <div class="panel"><h2>🤝 Cancellations get a save offer</h2><p class="hint">“Thinking of cancelling” gets a warm offer before it becomes goodbye — steady customers stay steady.</p></div>
+</div>
+
+<section class="trustbar" aria-label="ManBot values">
+  <div class="tb-title">Built Different</div>
+  <ul>
+    <li>Private &amp; Secure</li>
+    <li>No Data Harvesting</li>
+    <li>No Data-Center Clouds</li>
+    <li>No Electric-Grid Spikes</li>
+  </ul>
+  <p>ManBot runs lean and local-minded: your customer data stays yours, nothing is harvested or sold, and smart automation does the work without giant data centers straining the grid.</p>
+</section>
+<footer>
+  <div class="wrap">ManBot (Aaron Villa) · <a href="https://manbotservices.com" style="color:#cfe0ff">manbotservices.com</a> · aaron@manbotservices.com</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var msgs=document.getElementById('msgs'),
+      state=document.getElementById('state'),
+      status=document.getElementById('status'),
+      sendBtn=document.getElementById('sendBtn'),
+      resetBtn=document.getElementById('resetBtn'),
+      replyInput=document.getElementById('replyInput'),
+      replyBtn=document.getElementById('replyBtn'),
+      replyAs=document.getElementById('replyAs'),
+      rosterList=document.getElementById('rosterList'),
+      toast=document.getElementById('toast'),
+      bizDisplay=document.getElementById('bizDisplay');
+  var timers=[], running=false;
+  var counts={reminders:0,saved:0,revenue:0};
+
+  // Real calendar dates, always chronological top-to-bottom.
+  var DAYNAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function datePlus(offset){
+    var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+offset);return d;
+  }
+  function fmtDate(d){return DAYNAMES[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate();}
+  function fmtShortDate(d){return DAYNAMES[d.getDay()].slice(0,3)+', '+MONTHS[d.getMonth()]+' '+d.getDate();}
+  function money(n){return '$'+n.toLocaleString('en-US');}
+
+  // Roster in renewal-date order. James' card fails; David thinks about cancelling.
+  var baseRoster=[
+    {name:'Maria G.',plan:'Maintenance Plan',amount:49,renewIn:8,outcome:'renew'},
+    {name:'James T.',plan:'Service Plan',amount:79,renewIn:9,outcome:'fail'},
+    {name:'Sarah M.',plan:'Care Plan',amount:39,renewIn:10,outcome:'renew'},
+    {name:'David R.',plan:'Premium Plan',amount:99,renewIn:11,outcome:'cancel'},
+    {name:'Emily K.',plan:'Maintenance Plan',amount:49,renewIn:12,outcome:'renew'},
+    {name:'Carlos P.',plan:'Service Plan',amount:79,renewIn:13,outcome:'renew'}
+  ];
+  var roster=[];
+  function cloneRoster(){
+    roster=baseRoster.map(function(c){
+      return {name:c.name,plan:c.plan,amount:c.amount,renewIn:c.renewIn,outcome:c.outcome,
+        tag:'ACTIVE',cls:'grey',optedOut:false,saved:false,lapsed:false,renewed:false};
+    });
+  }
+  function monthlyTotal(){
+    return roster.reduce(function(sum,c){return sum+(c.lapsed?0:c.amount);},0);
+  }
+
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function scrollMsgs(){msgs.scrollTop=msgs.scrollHeight;}
+  function bubble(text,cls){
+    var d=document.createElement('div');d.className='bubble '+cls;d.textContent=text;
+    msgs.appendChild(d);scrollMsgs();return d;
+  }
+  function bizName(){return document.getElementById('bizName').value.trim()||'Your Business';}
+  function firstName(n){return n.split(/\s+/)[0];}
+  function timing(){return parseInt(document.getElementById('timing').value,10);}
+  function rescueOn(){return document.getElementById('rescue').checked;}
+  function fill(t,c){
+    return t.replace(/\{business\}/g,bizName())
+            .replace(/\{name\}/g,firstName(c.name))
+            .replace(/\{plan\}/g,c.plan)
+            .replace(/\{amount\}/g,money(c.amount))
+            .replace(/\{date\}/g,fmtDate(datePlus(c.renewIn)));
+  }
+
+  function showToast(text){
+    toast.textContent=text;toast.classList.add('show');
+    later(function(){toast.classList.remove('show');},4200);
+  }
+  function setState(text,cls){state.textContent=text;state.className='state '+cls;}
+  function setStatus(text){status.textContent=text;}
+  function refreshCounters(){
+    document.getElementById('cReminders').textContent=counts.reminders;
+    document.getElementById('cSaved').textContent=counts.saved;
+    document.getElementById('cRevenue').textContent=money(counts.revenue);
+  }
+  function refreshLine(){
+    document.getElementById('rosterLine').textContent=
+      '🔁 '+roster.length+' customers on recurring plans · '+money(monthlyTotal())+'/mo steady revenue · heads-up '+timing()+(timing()===1?' day':' days')+' before each renewal';
+  }
+
+  function renderRoster(){
+    rosterList.innerHTML='';
+    roster.forEach(function(c){
+      var d=document.createElement('div');d.className='leadrow';
+      d.innerHTML='<div><div class="who"></div><div class="what"></div></div><span class="tag"></span>';
+      d.querySelector('.who').textContent=c.name+' — '+c.plan;
+      d.querySelector('.what').textContent=money(c.amount)+'/mo · renews '+fmtDate(datePlus(c.renewIn));
+      var tag=d.querySelector('.tag');tag.textContent=c.tag;tag.className='tag '+c.cls;
+      rosterList.appendChild(d);
+    });
+  }
+  function renderReplyOptions(){
+    var current=replyAs.value;
+    replyAs.innerHTML='';
+    roster.forEach(function(c,i){
+      var o=document.createElement('option');o.value=i;
+      o.textContent=c.name+' — '+c.plan;
+      replyAs.appendChild(o);
+    });
+    if(current!==''&&roster[Number(current)])replyAs.value=current;
+  }
+  function setTag(c,tag,cls){c.tag=tag;c.cls=cls;renderRoster();}
+
+  function sendBiz(text){
+    var t=document.createElement('div');t.className='typing';t.textContent='•••';
+    msgs.appendChild(t);scrollMsgs();
+    later(function(){t.remove();bubble(text,'biz');},800);
+  }
+
+  function validate(){
+    if(!document.getElementById('bizName').value.trim()){
+      setStatus('⚠ Add your business name in Settings first.');return false;
+    }
+    var tpls=[['tpl-remind','renewal heads-up'],['tpl-rescue','failed-card rescue'],['tpl-save','save offer']];
+    for(var i=0;i<tpls.length;i++){
+      if(!document.getElementById(tpls[i][0]).value.trim()){
+        setStatus('⚠ Your '+tpls[i][1]+' message is empty — write it in Settings first.');return false;
+      }
+    }
+    return true;
+  }
+
+  function protect(c,why){
+    if(c.saved)return;
+    c.saved=true;
+    counts.saved++;counts.revenue+=c.amount;refreshCounters();
+    bubble('🛡️ Revenue protected: '+c.name+'’s '+money(c.amount)+'/mo '+why+'.','sys');
+  }
+
+  function remindEvent(c){
+    if(c.optedOut){
+      bubble('🔕 '+c.name+' opted out of reminders — nothing sent.','sys');
+      return;
+    }
+    setTag(c,'REMINDED','blue');
+    counts.reminders++;refreshCounters();
+    bubble('🔔 Heads-up to '+c.name+' ('+timing()+(timing()===1?' day':' days')+' before renewal):','sys');
+    sendBiz(fill(document.getElementById('tpl-remind').value.trim(),c));
+    setStatus(c.name+' reminded — '+c.plan+' renews '+fmtDate(datePlus(c.renewIn))+' at '+money(c.amount)+'/mo.');
+  }
+  function renewEvent(c){
+    c.renewed=true;
+    setTag(c,'RENEWED ✓','green');
+    bubble('✅ '+c.name+' renewed — '+money(c.amount)+' collected, '+c.plan+' rolls on.','sys');
+    setStatus(c.name+' renewed smoothly at '+money(c.amount)+'/mo — no surprise, no dispute.');
+  }
+  function failEvent(c){
+    setTag(c,'CARD FAILED','red');
+    bubble('⚠ '+c.name+'’s renewal of '+money(c.amount)+' failed — card on file expired.','sys');
+    if(rescueOn()){
+      later(function(){
+        bubble('🛟 Rescue message to '+c.name+':','sys');
+        sendBiz(fill(document.getElementById('tpl-rescue').value.trim(),c));
+        setStatus(c.name+'’s card failed — ManBot sent a kind update-your-card message before the plan lapses.');
+        showToast('🛟 Failed payment rescue sent to '+c.name+'.');
+      },1000);
+    }else{
+      setTag(c,'AT RISK','amber');
+      setStatus(c.name+'’s card failed and rescue is OFF — nobody is telling them. Watch what happens next.');
+      showToast('⚠ '+c.name+'’s card failed — no rescue message sent.');
+    }
+  }
+  function rescueEvent(c){
+    bubble(c.name+': Oh no, sorry — new card ends in 4417, just updated it. Thanks for telling me!','cust');
+    later(function(){
+      c.renewed=true;
+      setTag(c,'RESCUED ✓','green');
+      bubble('✅ '+c.name+' updated their card — '+money(c.amount)+' collected, '+c.plan+' saved.','sys');
+      sendBiz('You’re all set, '+firstName(c.name)+' — thank you! Your '+c.plan+' at '+bizName()+' is rolling again, no interruption. 🇺🇸');
+      protect(c,'rescued after a failed card');
+      setStatus(c.name+' rescued — an expired card almost cost you '+money(c.amount)+'/mo, ManBot caught it.');
+      showToast('🛡️ Renewal rescued: '+c.name+' ('+money(c.amount)+'/mo protected).');
+    },1100);
+  }
+  function lapseEvent(c){
+    c.lapsed=true;
+    setTag(c,'LAPSED','red');
+    refreshLine();
+    bubble('🚪 '+c.name+' lapsed — plan cancelled by the billing system, '+money(c.amount)+'/mo gone. They never even knew their card expired.','sys');
+    setStatus(c.name+' lapsed over an expired card — '+money(c.amount)+'/mo lost. That’s what the rescue message prevents.');
+    showToast('💸 '+c.name+' lapsed — '+money(c.amount)+'/mo lost to an expired card.');
+  }
+  function cancelThinkEvent(c){
+    bubble(c.name+': Hey, I’ve been thinking about cancelling my plan. Money’s tight this month.','cust');
+    setTag(c,'AT RISK','amber');
+    later(function(){
+      bubble('🤝 Save offer to '+c.name+':','sys');
+      sendBiz(fill(document.getElementById('tpl-save').value.trim(),c));
+      setStatus(c.name+' was about to cancel — ManBot made a save offer before you lost '+money(c.amount)+'/mo.');
+    },1100);
+    later(function(){
+      bubble(c.name+': That’s really kind — yes, let’s do that. I’ll stay.','cust');
+      later(function(){
+        sendBiz('Done, '+firstName(c.name)+' — next month is on us at '+bizName()+'. Thanks for staying with us!');
+        protect(c,'saved with a stay-with-us offer');
+        setStatus(c.name+' stayed — a free month kept a '+money(c.amount)+'/mo customer.');
+        showToast('🤝 Customer saved: '+c.name+' ('+money(c.amount)+'/mo protected).');
+      },1100);
+    },2600);
+  }
+
+  sendBtn.addEventListener('click',function(){
+    if(running)return;
+    if(!validate())return;
+    clearTimers();running=true;
+    sendBtn.disabled=true;
+    bizDisplay.textContent=bizName();
+    msgs.innerHTML='';
+    cloneRoster();renderRoster();renderReplyOptions();refreshLine();
+    counts={reminders:0,saved:0,revenue:0};refreshCounters();
+    bubble('Billing week at '+bizName()+' — '+roster.length+' recurring plans, '+money(monthlyTotal())+'/mo on the books.','sys');
+    setState('Running the billing week…','wait');
+    setStatus('ManBot is watching every renewal date — heads-ups, renewals, and rescues below, in date order.');
+
+    // Build the week chronologically: reminders, renewals, failure, rescue/lapse.
+    var events=[];
+    roster.forEach(function(c){
+      events.push({day:c.renewIn-timing(),order:1,fn:function(){remindEvent(c);}});
+      if(c.outcome==='fail'){
+        events.push({day:c.renewIn,order:2,fn:function(){failEvent(c);}});
+        if(rescueOn())events.push({day:c.renewIn+1,order:2,fn:function(){rescueEvent(c);}});
+        else events.push({day:c.renewIn+3,order:2,fn:function(){lapseEvent(c);}});
+      }else if(c.outcome==='cancel'){
+        events.push({day:c.renewIn-1,order:2,fn:function(){cancelThinkEvent(c);}});
+        events.push({day:c.renewIn,order:3,fn:function(){renewEvent(c);}});
+      }else{
+        events.push({day:c.renewIn,order:2,fn:function(){renewEvent(c);}});
+      }
+    });
+    events.sort(function(a,b){return a.day-b.day||a.order-b.order;});
+
+    var step=1700,lastDay=null;
+    events.forEach(function(ev,i){
+      later(function(){
+        if(ev.day!==lastDay){
+          lastDay=ev.day;
+          bubble('— '+fmtDate(datePlus(ev.day)).toUpperCase()+' —','sys');
+        }
+        ev.fn();
+      },600+i*step);
+    });
+    later(function(){
+      running=false;sendBtn.disabled=false;
+      var lapsed=roster.filter(function(c){return c.lapsed;}).length;
+      setState('✅ Billing week done: '+counts.reminders+' reminders, '+counts.saved+' saved, '+money(counts.revenue)+' protected','live');
+      setStatus('Done: '+counts.reminders+' reminders sent, '+counts.saved+' renewals saved, '+money(counts.revenue)+
+        '/mo protected'+(lapsed?' — and '+lapsed+' customer lapsed with rescue off. Turn it on and run again.':'. Steady revenue stays steady.'));
+      showToast('🔁 Billing week done: '+money(counts.revenue)+'/mo protected.');
+      bubble('Week wrapped: '+money(monthlyTotal())+'/mo still on the books at '+bizName()+
+        (lapsed?' — minus the customer who lapsed.':' — every plan accounted for.'),'sys');
+    },600+events.length*step+1400);
+  });
+
+  // Courtesy response queue: common polite phrases always get a warm answer,
+  // so a conversation never ends in silence.
+  var courtesy=[
+    {re:/\b(thank|thanks|thx|appreciate|grateful)\b/i,
+     msg:function(){return 'You\'re welcome! Happy to help — that\'s what '+bizName()+' is here for. 🇺🇸';}},
+    {re:/\b(you\'re welcome|youre welcome|no problem|anytime|my pleasure)\b/i,
+     msg:function(){return 'Anytime! We appreciate you choosing '+bizName()+'.';}},
+    {re:/\b(sorry|apolog)/i,
+     msg:function(){return 'No worries at all — no apology needed. We\'ve got you covered.';}},
+    {re:/\b(good morning)\b/i,
+     msg:function(){return 'Good morning! Thanks for reaching out to '+bizName()+' — how can we help today?';}},
+    {re:/\b(good afternoon)\b/i,
+     msg:function(){return 'Good afternoon! Thanks for reaching out to '+bizName()+' — how can we help today?';}},
+    {re:/\b(good evening)\b/i,
+     msg:function(){return 'Good evening! Thanks for reaching out to '+bizName()+' — how can we help tonight?';}},
+    {re:/^(hi|hello|hey|howdy)\b/i,
+     msg:function(){return 'Hello! Great to hear from you — '+bizName()+' here. What can we do for you?';}},
+    {re:/\b(bye|goodbye|see you|talk soon|have a good|have a great)\b/i,
+     msg:function(){return 'Take care, and thanks again for choosing '+bizName()+'! We\'re here whenever you need us. 🇺🇸';}},
+    {re:/\b(great|awesome|perfect|excellent|wonderful|fantastic|amazing|love it)\b/i,
+     msg:function(){return 'Glad to hear it! We aim to please at '+bizName()+'.';}},
+    {re:/\b(please)\b/i,
+     msg:function(){return 'Of course! Consider it done — we\'ll take care of it right away.';}},
+    {re:/^(ok|okay|sounds good|got it|will do|roger)\b/i,
+     msg:function(){return 'Perfect — we\'ll take it from here and confirm shortly. Thanks for choosing '+bizName()+'!';}},
+    {re:/^(yes|yeah|yep|sure|absolutely|definitely)\b/i,
+     msg:function(){return 'Great — consider it locked in. We\'ll confirm the details shortly!';}},
+    {re:/^(no|nope|not now|maybe later)\b/i,
+     msg:function(){return 'No problem at all — the door\'s always open at '+bizName()+' whenever you\'re ready.';}}
+  ];
+  function courtesyReply(text){
+    for(var i=0;i<courtesy.length;i++){
+      if(courtesy[i].re.test(text))return courtesy[i].msg();
+    }
+    return null;
+  }
+
+  function sendReply(){
+    var text=replyInput.value.trim();
+    if(!text)return;
+    replyInput.value='';
+    var c=roster[Number(replyAs.value)]||roster[0];
+    bubble(c.name+': '+text,'cust');
+    if(/^stop$/i.test(text)||/\b(stop reminding|no more reminders)\b/i.test(text)){
+      c.optedOut=true;
+      setTag(c,'REMINDERS OFF','red');
+      setStatus(c.name+' opted out of reminders — ManBot will stay quiet; the plan itself is untouched.');
+      later(function(){
+        sendBiz('Done, '+firstName(c.name)+' — no more billing reminders from '+bizName()+'. Your '+c.plan+' stays active; reply START any time to turn them back on.');
+      },1000);
+      return;
+    }
+    if(/\b(cancel|quit|end my plan|stop my plan|too expensive)\b/i.test(text)){
+      if(c.lapsed){
+        setStatus(c.name+' already lapsed — ManBot offered a friendly way back.');
+        later(function(){
+          sendBiz('Sorry to see you go, '+firstName(c.name)+' — your '+c.plan+' at '+bizName()+' has ended. Want back in? Reply YES and your first month back is on us.');
+        },1000);
+        return;
+      }
+      if(c.saved){
+        setStatus(c.name+' already took the save offer — ManBot confirmed, no double-counting.');
+        later(function(){
+          sendBiz('You’re already taken care of, '+firstName(c.name)+' — your free month at '+bizName()+' is noted. Thanks for staying!');
+        },1000);
+        return;
+      }
+      if(!validate())return;
+      setTag(c,'AT RISK','amber');
+      setStatus(c.name+' wants to cancel — ManBot made a save offer before you lose '+money(c.amount)+'/mo.');
+      later(function(){
+        bubble('🤝 Save offer to '+c.name+':','sys');
+        sendBiz(fill(document.getElementById('tpl-save').value.trim(),c));
+      },1000);
+      later(function(){
+        bubble(c.name+': Okay, that works — I’ll stay. Thank you.','cust');
+        later(function(){
+          sendBiz('Done, '+firstName(c.name)+' — next month is on us at '+bizName()+'. Glad you’re staying!');
+          protect(c,'saved with a stay-with-us offer');
+          showToast('🤝 Customer saved: '+c.name+' ('+money(c.amount)+'/mo protected).');
+        },1100);
+      },2800);
+      return;
+    }
+    if(/\b(card|update|new card|expired|payment|pay)\b/i.test(text)){
+      if(c.renewed&&c.saved){
+        setStatus(c.name+' already rescued — ManBot confirmed the card on file.');
+        later(function(){
+          sendBiz('Your updated card is on file, '+firstName(c.name)+' — your '+c.plan+' at '+bizName()+' is all set.');
+        },1000);
+        return;
+      }
+      setStatus(c.name+' is updating their card — ManBot confirmed the rescue.');
+      later(function(){
+        c.renewed=true;
+        setTag(c,'RESCUED ✓','green');
+        sendBiz('Perfect, thank you '+firstName(c.name)+' — card updated and your '+c.plan+' at '+bizName()+' is rolling again, no interruption. 🇺🇸');
+        protect(c,'rescued after a failed card');
+        showToast('🛡️ Renewal rescued: '+c.name+' ('+money(c.amount)+'/mo protected).');
+      },1100);
+      return;
+    }
+    var polite=courtesyReply(text);
+    if(polite){
+      setStatus('ManBot answered '+c.name+' with a courtesy reply — no one left hanging.');
+      later(function(){sendBiz(polite);},1100);
+    }else{
+      setStatus('Message from '+c.name+' received — ManBot acknowledged it and flagged it for you.');
+      showToast('🔔 Customer message flagged for the owner.');
+      later(function(){
+        sendBiz('Got it — thanks for reaching out to '+bizName()+'! A real person will follow up shortly.');
+      },1100);
+    }
+  }
+  replyBtn.addEventListener('click',sendReply);
+  replyInput.addEventListener('keydown',function(e){if(e.key==='Enter')sendReply();});
+
+  document.getElementById('bizName').addEventListener('input',function(){
+    bizDisplay.textContent=bizName();
+  });
+  document.getElementById('timing').addEventListener('change',function(){
+    refreshLine();
+    setStatus('Heads-up set to '+timing()+(timing()===1?' day':' days')+' before each renewal — run the week to see it.');
+  });
+  document.getElementById('rescue').addEventListener('change',function(){
+    setStatus(rescueOn()?'Failed-payment rescue ON — expired cards get a kind save message.':
+      'Failed-payment rescue OFF — run the week and watch what an expired card costs.');
+  });
+
+  // Billing roster file the business saves for its records (CSV).
+  function saveRosterFile(){
+    if(!document.getElementById('bizName').value.trim()){
+      setStatus('⚠ Add your business name in Settings first.');return;
+    }
+    function esc(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+    var lines=[];
+    lines.push(esc(bizName()+' — Billing Roster'));
+    lines.push(esc(roster.length+' customers on recurring plans · '+money(monthlyTotal())+'/mo steady revenue'));
+    lines.push('');
+    lines.push(['Customer','Plan','Amount ($/mo)','Renewal Date','Status'].map(esc).join(','));
+    roster.forEach(function(c){
+      var status=c.lapsed?'Lapsed':(c.optedOut?'Active — reminders off':(c.renewed?'Renewed':'Active'));
+      lines.push([esc(c.name),esc(c.plan),c.amount.toFixed(2),
+        esc(fmtDate(datePlus(c.renewIn))),esc(status)].join(','));
+    });
+    lines.push('');
+    lines.push(esc('Monthly recurring total')+','+monthlyTotal().toFixed(2));
+    lines.push(esc('Revenue protected this run')+','+counts.revenue.toFixed(2));
+    lines.push(esc('Generated locally by ManBot Billing Reminders — your roster stays yours. No data harvesting, ever.'));
+    var csv=lines.join('\r\n');
+    var d=new Date();
+    var fname='manbot-billing-roster-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.csv';
+    var blob=new Blob([csv],{type:'text/csv'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fname;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    setStatus('Billing roster saved: '+fname+' — '+roster.length+' plans, '+money(monthlyTotal())+'/mo, ready for your records.');
+    showToast('💾 Billing roster saved for your records: '+fname);
+    bubble('Billing roster saved ('+fname+') — your customers, your file, on your device.','sys');
+  }
+  document.getElementById('saveBtn').addEventListener('click',saveRosterFile);
+
+  resetBtn.addEventListener('click',function(){
+    clearTimers();running=false;
+    counts={reminders:0,saved:0,revenue:0};
+    cloneRoster();renderRoster();renderReplyOptions();refreshCounters();refreshLine();
+    msgs.innerHTML='<div class="bubble sys">Six customers on recurring plans, renewals coming up. Run the billing week and watch ManBot remind, renew, and rescue a failed card before anyone lapses.</div>';
+    setState('Billing week is queued — hit “Run billing week”','');
+    setStatus('Ready.');
+    sendBtn.disabled=false;replyInput.value='';
+    bizDisplay.textContent=bizName();
+  });
+
+  cloneRoster();
+  renderRoster();
+  renderReplyOptions();
+  refreshCounters();
+  refreshLine();
+})();
+</script>
+</body>
+</html>
